@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Mastery Hub — Thư viện Học tập Cá nhân</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="vendor/katex/katex.min.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="vendor/katex/contrib/auto-render.min.js"></script>
+</head>
+<body>
+  <!-- Client-side Private Access Gate -->
+  <div id="lock-screen" class="lock-screen" aria-hidden="false">
+    <div class="lock-card">
+      <div class="lock-badge">
+        <span class="lock-icon" aria-hidden="true">🔒</span>
+        <span>Private Learning Space</span>
+      </div>
+      <h1>AI Mastery Hub</h1>
+      <p class="lock-subtitle">
+        Không gian học tập cá nhân cho bộ 3 tài liệu:<br />
+        <strong>AI Fundamentals · Agent Skills · Antigravity</strong>
+      </p>
+      <form id="unlock-form" class="lock-form" autocomplete="off">
+        <label for="pin-input" class="sr-only">Mã PIN hoặc mật khẩu truy cập</label>
+        <div class="pin-input-wrap">
+          <input
+            id="pin-input"
+            type="password"
+            inputmode="text"
+            placeholder="Nhập mã PIN / mật khẩu..."
+            required
+            autofocus
+          />
+          <button type="button" id="toggle-pin-vis" class="icon-btn" title="Hiện/ẩn mật khẩu" aria-label="Hiện/ẩn mật khẩu">
+            👁
+          </button>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Mở khóa tài liệu</button>
+        <p id="lock-error" class="lock-error" role="alert"></p>
+      </form>
+      <div id="demo-pin-hint" class="demo-hint">
+        <span><strong>Chế độ Demo:</strong> Mã PIN mặc định là <code>2026</code></span>
+        <small>Có thể đổi mã PIN &amp; xuất hash SHA-256 trong mục Bảo mật sau khi đăng nhập.</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar" aria-label="Điều hướng bài học">
+      <div class="sidebar-header">
+        <button id="go-home-btn" class="brand-btn" title="Trang tổng quan">
+          <span class="brand-logo">AI</span>
+          <div class="brand-text">
+            <strong>AI Mastery Hub</strong>
+            <span>Personal EdTech Notes</span>
+          </div>
+        </button>
+        <button id="close-sidebar-btn" class="icon-btn mobile-only" aria-label="Đóng menu">✕</button>
+      </div>
+
+      <div class="sidebar-search-trigger">
+        <button id="open-search-btn" class="search-trigger-btn">
+          <span>🔍 Tìm nhanh kiến thức...</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+      </div>
+
+      <div class="sidebar-progress-box">
+        <div class="progress-meta">
+          <span>Tiến độ tổng thể</span>
+          <strong id="overall-progress-text">0 / 24 bài (0%)</strong>
+        </div>
+        <div class="progress-track">
+          <div id="overall-progress-fill" class="progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <nav id="sidebar-nav" class="sidebar-nav">
+        <!-- Populated dynamically by app.js -->
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="open-glossary-btn" class="nav-special-btn">
+          <span>📖 Từ điển AI (101 thuật ngữ)</span>
+          <span class="pill-count">101</span>
+        </button>
+        <button id="open-security-btn" class="nav-special-btn">
+          <span>🛡️ Bảo mật &amp; Khóa truy cập</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="open-sidebar-btn" class="icon-btn mobile-only" aria-label="Mở menu">☰</button>
+          <div id="breadcrumbs" class="breadcrumbs">Tổng quan</div>
+        </div>
+        <div class="topbar-actions">
+          <button id="topbar-search-btn" class="btn btn-ghost btn-sm" title="Tìm kiếm (Ctrl+K)">
+            <span>🔍</span>
+            <span class="hide-sm">Tìm kiếm</span>
+          </button>
+          <button id="theme-toggle-btn" class="btn btn-ghost btn-sm" title="Đổi Dark / Light mode">
+            <span id="theme-icon">🌙</span>
+            <span id="theme-label" class="hide-sm">Dark</span>
+          </button>
+          <button id="lock-now-btn" class="btn btn-ghost btn-sm" title="Khóa màn hình ngay">
+            <span>🔒</span>
+            <span class="hide-sm">Khóa</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="main-content" class="main-content" tabindex="-1">
+        <!-- Dynamic view: Dashboard, Lesson (3 tabs), or Glossary -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Fast Search Modal -->
+  <div id="search-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="search-modal-title">
+    <div class="modal-backdrop" data-close-modal="search-modal"></div>
+    <div class="modal-panel search-panel">
+      <div class="search-input-row">
+        <span aria-hidden="true">🔍</span>
+        <input
+          id="global-search-input"
+          type="text"
+          placeholder="Tìm chương, bài học, công thức KaTeX, lệnh CLI, 101 thuật ngữ..."
+          autocomplete="off"
+        />
+        <button class="icon-btn" data-close-modal="search-modal" aria-label="Đóng">ESC</button>
+      </div>
+      <div id="search-modal-title" class="sr-only">Tìm kiếm nhanh toàn bộ tài liệu</div>
+      <div id="search-results" class="search-results"></div>
+    </div>
+  </div>
+
+  <!-- Security & Private Hosting Info Modal -->
+  <div id="security-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="security-modal-title">
+    <div class="modal-backdrop" data-close-modal="security-modal"></div>
+    <div class="modal-panel info-panel">
+      <div class="modal-header">
+        <h2 id="security-modal-title">🛡️ Bảo mật Riêng tư &amp; Quản lý Mã PIN</h2>
+        <button class="icon-btn" data-close-modal="security-modal" aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-body" id="security-modal-body">
+        <!-- Populated by auth.js -->
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
